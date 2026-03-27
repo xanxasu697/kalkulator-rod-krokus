@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROD Krokus Pogorzela – Kalkulator opłat</title>
+  <style>
+    :root {
+      --bg-1: #f4fbf4;
+      --bg-2: #e9f6eb;
+      --card: rgba(255,255,255,0.9);
+      --text: #18311f;
+      --muted: #5b7262;
+      --primary: #2f7d32;
+      --primary-2: #4caf50;
+      --accent: #dcedc8;
+      --accent-2: #fff8e1;
+      --danger: #b3261e;
+      --shadow: 0 16px 40px rgba(30, 80, 38, 0.12);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, #ffffff 0%, transparent 32%),
+        radial-gradient(circle at bottom right, #dff2e0 0%, transparent 28%),
+        linear-gradient(180deg, var(--bg-1), var(--bg-2));
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 16px 48px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .hero-card,
+    .calc-card,
+    .info-card {
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.7);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+    }
+
+    .hero-card {
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -50px -60px auto;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(76,175,80,0.16) 0%, rgba(76,175,80,0) 70%);
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #edf8ee;
+      color: var(--primary);
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.06;
+    }
+
+    .lead {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--muted);
+      max-width: 62ch;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .mini {
+      background: #ffffff;
+      border: 1px solid #e6efe7;
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .mini .label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .mini .value {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .flower-wrap {
+      display: grid;
+      place-items: center;
+      min-height: 100%;
+      padding: 26px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.88), rgba(240,248,240,0.92));
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,0.72);
+      box-shadow: var(--shadow);
+    }
+
+    .flower {
+      width: min(250px, 58vw);
+      aspect-ratio: 1;
+      position: relative;
+    }
+
+    .petal {
+      position: absolute;
+      width: 38%;
+      height: 38%;
+      left: 31%;
+      top: 31%;
+      background: radial-gradient(circle at 35% 35%, #c8e6c9, #66bb6a 68%, #3f8d45 100%);
+      border-radius: 58% 58% 40% 40%;
+      transform-origin: 50% 120%;
+      filter: drop-shadow(0 10px 10px rgba(60,120,70,0.15));
+    }
+
+    .petal.p1 { transform: rotate(0deg) translateY(-72%); }
+    .petal.p2 { transform: rotate(45deg) translateY(-72%); }
+    .petal.p3 { transform: rotate(90deg) translateY(-72%); }
+    .petal.p4 { transform: rotate(135deg) translateY(-72%); }
+    .petal.p5 { transform: rotate(180deg) translateY(-72%); }
+    .petal.p6 { transform: rotate(225deg) translateY(-72%); }
+    .petal.p7 { transform: rotate(270deg) translateY(-72%); }
+    .petal.p8 { transform: rotate(315deg) translateY(-72%); }
+
+    .center {
+      position: absolute;
+      inset: 37%;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff3bf 0%, #ffd54f 65%, #efb300 100%);
+      box-shadow: 0 0 0 10px rgba(255, 248, 225, 0.9), 0 10px 20px rgba(237, 190, 0, 0.18);
+    }
+
+    .stem {
+      position: absolute;
+      width: 10px;
+      height: 34%;
+      background: linear-gradient(180deg, #4caf50, #2e7d32);
+      left: calc(50% - 5px);
+      bottom: 3%;
+      border-radius: 20px;
+    }
+
+    .leaf {
+      position: absolute;
+      width: 24%;
+      height: 12%;
+      bottom: 14%;
+      background: linear-gradient(180deg, #89d48c, #4caf50);
+      border-radius: 8px 40px 8px 40px;
+    }
+
+    .leaf.l1 {
+      left: 28%;
+      transform: rotate(-28deg);
+    }
+
+    .leaf.l2 {
+      right: 28%;
+      transform: scaleX(-1) rotate(-28deg);
+    }
+
+    .main {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      margin-top: 22px;
+    }
+
+    .calc-card, .info-card {
+      padding: 24px;
+    }
+
+    .section-title {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+
+    .section-subtitle {
+      margin: 0 0 20px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label.main-label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    select {
+      width: 100%;
+      padding: 15px 16px;
+      border: 1px solid #d8e7da;
+      border-radius: 14px;
+      font-size: 16px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: 0.2s ease;
+    }
+
+    select:focus {
+      border-color: #8bc34a;
+      box-shadow: 0 0 0 4px rgba(139,195,74,0.15);
+    }
+
+    .checks {
+      display: grid;
+      gap: 12px;
+      margin: 18px 0 22px;
+    }
+
+    .check {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: #f9fcf9;
+      border: 1px solid #e2ede3;
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .check:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(50, 105, 50, 0.08);
+    }
+
+    .check input {
+      margin-top: 3px;
+      transform: scale(1.2);
+      accent-color: var(--primary);
+    }
+
+    .check strong { display: block; margin-bottom: 4px; }
+    .check small { color: var(--muted); }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      transition: 0.2s ease;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .btn-primary {
+      flex: 1 1 220px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      box-shadow: 0 10px 20px rgba(47,125,50,0.18);
+    }
+
+    .btn-primary:hover { transform: translateY(-1px); }
+
+    .btn-secondary {
+      flex: 1 1 180px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: #ffffff;
+      color: var(--primary);
+      border: 1px solid #dbe9dd;
+    }
+
+    .btn-secondary:hover { background: #f7fcf7; }
+
+    .error {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #fff2f1;
+      color: var(--danger);
+      border: 1px solid #f2c4bf;
+      font-weight: 700;
+    }
+
+    .result {
+      display: none;
+      margin-top: 22px;
+      background: linear-gradient(180deg, #f8fff8, #f1fbf1);
+      border: 1px solid #d9eadb;
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .result-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #eaf6ea;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .total-box {
+      background: linear-gradient(135deg, #2f7d32, #4caf50);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 24px rgba(47,125,50,0.18);
+    }
+
+    .total-box .top-label {
+      font-size: 13px;
+      opacity: 0.9;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .total-box .amount {
+      font-size: clamp(30px, 6vw, 42px);
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .summary {
+      display: grid;
+      gap: 10px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px dashed #d6e6d7;
+    }
+
+    .row:last-child { border-bottom: 0; }
+
+    .row .name { color: var(--muted); }
+    .row .val { font-weight: 800; text-align: right; }
+
+    .account-box {
+      margin-top: 18px;
+      background: #fff;
+      border: 1px solid #e1ece2;
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .account-label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .account-number {
+      font-size: 20px;
+      font-weight: 900;
+      word-break: break-word;
+      margin-bottom: 14px;
+    }
+
+    .small-note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .info-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .info-item {
+      padding: 16px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid #e4efe5;
+    }
+
+    .info-item strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+
+    .info-item p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .footer-note {
+      margin-top: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 900px) {
+      .hero,
+      .main {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .page { padding: 16px 12px 36px; }
+      .hero-card, .calc-card, .info-card { padding: 18px; }
+      h1 { font-size: 28px; }
+      .section-title { font-size: 24px; }
+      .account-number { font-size: 18px; }
+      .row { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <div class="hero-card">
+        <div class="badge">🌿 ROD „Krokus” Pogorzela</div>
+        <h1>Kalkulator opłaty za działkę</h1>
+        <p class="lead">
+          Wybierz numer działki, zaznacz odpowiednie opcje i od razu zobacz
+          pełną kwotę do zapłaty wraz z numerem konta. Kalkulator działa wygodnie
+          także na telefonie, więc można go łatwo udostępnić działkowcom.
+        </p>
+
+        <div class="hero-grid">
+          <div class="mini">
+            <div class="label">Stawka podstawowa</div>
+            <div class="value">0,50 zł / m²</div>
+          </div>
+          <div class="mini">
+            <div class="label">Dodatek</div>
+            <div class="value">10,00 zł / opcję</div>
+          </div>
+          <div class="mini">
+            <div class="label">Zakres działek</div>
+            <div class="value">1–78</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flower-wrap" aria-hidden="true">
+        <div class="flower">
+          <div class="petal p1"></div>
+          <div class="petal p2"></div>
+          <div class="petal p3"></div>
+          <div class="petal p4"></div>
+          <div class="petal p5"></div>
+          <div class="petal p6"></div>
+          <div class="petal p7"></div>
+          <div class="petal p8"></div>
+          <div class="center"></div>
+          <div class="stem"></div>
+          <div class="leaf l1"></div>
+          <div class="leaf l2"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="main">
+      <div class="calc-card">
+        <h2 class="section-title">Oblicz opłatę</h2>
+        <p class="section-subtitle">
+          Po wybraniu działki kalkulator pobiera jej powierzchnię automatycznie i wylicza należność.
+        </p>
+
+        <div class="field">
+          <label class="main-label" for="plotNumber">Numer działki</label>
+          <select id="plotNumber">
+            <option value="">— wybierz działkę —</option>
+          </select>
+        </div>
+
+        <div class="checks">
+          <label class="check">
+            <input type="checkbox" id="pzdMember" />
+            <span>
+              <strong>Jestem członkiem PZD(Polskiego związku działkowców)</strong>
+              <small>Dolicza 10,00 zł do opłaty.</small>
+            </span>
+          </label>
+
+          <label class="check">
+            <input type="checkbox" id="spouseMember" />
+            <span>
+              <strong>Małżonek jest członkiem PZD</strong>
+              <small>Dolicza kolejne 10,00 zł do opłaty.</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button class="btn-primary" type="button" onclick="calculatePayment()">Oblicz kwotę</button>
+          <button class="btn-secondary" type="button" onclick="resetForm()">Wyczyść</button>
+        </div>
+
+        <div id="errorBox" class="error"></div>
+
+        <div id="resultBox" class="result">
+          <div class="result-top">
+            <div class="pill">✅ Wyliczenie gotowe</div>
+            <div class="pill" id="resultPlotPill">Działka —</div>
+          </div>
+
+          <div class="total-box">
+            <div class="top-label">Do zapłaty</div>
+            <div class="amount" id="resultTotal">0,00 zł</div>
+          </div>
+
+          <div class="summary">
+            <div class="row">
+              <div class="name">Powierzchnia działki</div>
+              <div class="val"><span id="resultArea">—</span> m²</div>
+            </div>
+            <div class="row">
+              <div class="name">Kwota podstawowa</div>
+              <div class="val" id="resultBase">—</div>
+            </div>
+            <div class="row">
+              <div class="name">Dodatki</div>
+              <div class="val" id="resultExtras">—</div>
+            </div>
+          </div>
+
+          <div class="account-box">
+            <div class="account-label">Numer konta do wpłaty</div>
+            <div class="account-number" id="resultAccount"></div>
+            <div class="actions">
+              <button class="btn-secondary" type="button" onclick="copyTransferData()">Kopiuj dane do przelewu</button>
+            </div>
+            <div class="small-note" id="transferNote">
+              Po kliknięciu przycisku skopiują się dane z numerem działki i kwotą do przelewu.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="info-card">
+        <h2 class="section-title">Informacje dla działkowców</h2>
+        <p class="section-subtitle">
+          Ten panel możesz zostawić na stronie jako krótką instrukcję i miejsce na ważne informacje.
+        </p>
+
+        <div class="info-list">
+          <div class="info-item">
+            <strong>Jak działa kalkulator?</strong>
+            <p>
+              Wybierz numer działki, zaznacz właściwe opcje i kliknij „Oblicz kwotę”. System sam policzy należność według powierzchni działki.
+            </p>
+          </div>
+
+          <div class="info-item">
+            <strong>Co trzeba uzupełnić przed publikacją?</strong>
+            <p>
+              W kodzie należy wpisać prawidłowy numer konta oraz rzeczywiste powierzchnie wszystkich działek od 1 do 78.
+            </p>
+          </div>
+
+          <div class="info-item">
+            <strong>Udostępnianie</strong>
+            <p>
+              Ten plik można umieścić jako osobną podstronę lub wkleić jego środkową część do strony internetowej ROD.
+            </p>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <div class="footer-note">
+      Przygotowane jako estetyczny kalkulator opłat dla działkowców ROD „Krokus” Pogorzela.
+    </div>
+  </div>
+
+  <script>
+    const RATE_PER_M2 = 0.50;
+    const EXTRA_FEE = 10.00;
+
+    // UZUPEŁNIJ NUMER KONTA PRZED PUBLIKACJĄ
+    const ACCOUNT_NUMBER = "16 8678 0005 0030 0300 0967 0001";
+
+    // UZUPEŁNIJ RZECZYWISTE POWIERZCHNIE DZIAŁEK PRZED PUBLIKACJĄ
+    const PLOT_AREAS = {
+      1: 430, 2: 430, 3: 430, 4: 430, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0,
+      11: 0, 12: 0, 13: 0, 14: 0, 15: 0, 16: 0, 17: 0, 18: 0, 19: 0, 20: 0,
+      21: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0, 28: 0, 29: 0, 30: 0,
+      31: 0, 32: 0, 33: 0, 34: 0, 35: 0, 36: 0, 37: 0, 38: 0, 39: 0, 40: 0,
+      41: 0, 42: 0, 43: 0, 44: 0, 45: 0, 46: 0, 47: 0, 48: 0, 49: 0, 50: 0,
+      51: 0, 52: 0, 53: 0, 54: 0, 55: 0, 56: 0, 57: 0, 58: 0, 59: 0, 60: 0,
+      61: 0, 62: 0, 63: 0, 64: 0, 65: 0, 66: 0, 67: 0, 68: 0, 69: 0, 70: 0,
+      71: 0, 72: 0, 73: 0, 74: 0, 75: 0, 76: 0, 77: 0, 78: 0
+    };
+
+    const plotSelect = document.getElementById('plotNumber');
+    const errorBox = document.getElementById('errorBox');
+    const resultBox = document.getElementById('resultBox');
+    const transferNote = document.getElementById('transferNote');
+
+    for (let i = 1; i <= 78; i++) {
+      const option = document.createElement('option');
+      option.value = String(i);
+      option.textContent = `Działka ${i}`;
+      plotSelect.appendChild(option);
+    }
+
+    function formatCurrency(value) {
+      return value.toLocaleString('pl-PL', {
+        style: 'currency',
+        currency: 'PLN'
+      });
+    }
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.style.display = 'block';
+      resultBox.style.display = 'none';
+    }
+
+    function hideError() {
+      errorBox.style.display = 'none';
+      errorBox.textContent = '';
+    }
+
+    function calculatePayment() {
+      hideError();
+
+      const plotNumber = plotSelect.value;
+      const pzdMember = document.getElementById('pzdMember').checked;
+      const spouseMember = document.getElementById('spouseMember').checked;
+
+      if (!plotNumber) {
+        showError('Wybierz numer działki, aby obliczyć kwotę.');
+        return;
+      }
+
+      const area = Number(PLOT_AREAS[plotNumber]);
+
+      if (!area || area <= 0) {
+        showError('Dla wybranej działki nie wpisano jeszcze powierzchni. Uzupełnij dane w kodzie kalkulatora.');
+        return;
+      }
+
+      let extras = 0;
+      if (pzdMember) extras += EXTRA_FEE;
+      if (spouseMember) extras += EXTRA_FEE;
+
+      const baseAmount = area * RATE_PER_M2;
+      const total = baseAmount + extras;
+
+      document.getElementById('resultPlotPill').textContent = `Działka ${plotNumber}`;
+      document.getElementById('resultArea').textContent = area.toLocaleString('pl-PL');
+      document.getElementById('resultBase').textContent = formatCurrency(baseAmount);
+      document.getElementById('resultExtras').textContent = formatCurrency(extras);
+      document.getElementById('resultTotal').textContent = formatCurrency(total);
+      document.getElementById('resultAccount').textContent = ACCOUNT_NUMBER;
+
+      transferNote.textContent = 'Po kliknięciu przycisku skopiują się dane z numerem działki i kwotą do przelewu.';
+      resultBox.style.display = 'block';
+    }
+
+    function resetForm() {
+      plotSelect.value = '';
+      document.getElementById('pzdMember').checked = false;
+      document.getElementById('spouseMember').checked = false;
+      hideError();
+      resultBox.style.display = 'none';
+      transferNote.textContent = 'Po kliknięciu przycisku skopiują się dane z numerem działki i kwotą do przelewu.';
+    }
+
+    async function copyTransferData() {
+      if (resultBox.style.display !== 'block') {
+        showError('Najpierw oblicz kwotę, a potem skopiuj dane do przelewu.');
+        return;
+      }
+
+      const plot = plotSelect.value;
+      const amount = document.getElementById('resultTotal').textContent;
+      const text = [ 
+        'ROD „Krokus” Pogorzela',
+        `Kwota do zapłaty: ${amount}`,
+        `Numer konta: ${ACCOUNT_NUMBER}`,
+        `Tytuł przelewu: Opłata za działkę ${plot} /  Rok 2026`
+      ].join('\n');
+
+      try {
+        await navigator.clipboard.writeText(text);
+        transferNote.textContent = 'Dane do przelewu zostały skopiowane.';
+      } catch (error) {
+        transferNote.textContent = 'Nie udało się skopiować automatycznie. Skopiuj dane ręcznie z ekranu.';
+      }
+    }
+  </script>
+</body>
+</html>
